@@ -1,0 +1,77 @@
+<%= form_with(model: @task, local: true, class: "space-y-6") do |f| %>
+
+  <% if @task.errors.any? %>
+    <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
+      <h3 class="font-bold text-red-800">
+        Formda <%= @task.errors.count %> hata bulundu:
+      </h3>
+      <ul class="list-disc list-inside text-red-700">
+        <% @task.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- TITLE -->
+  <div>
+    <%= f.label :title, "Görev Başlığı", class: "block text-sm font-medium text-gray-700" %>
+    <%= f.text_field :title,
+      class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm
+              focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+  </div>
+
+  <!-- DESCRIPTION -->
+  <div>
+    <%= f.label :description, "Açıklama", class: "block text-sm font-medium text-gray-700" %>
+    <%= f.text_area :description, rows: 4,
+      class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm
+              focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+  </div>
+
+  <!-- DUE DATE -->
+  <div>
+    <%= f.label :due_date, "Bitiş Tarihi", class: "block text-sm font-medium text-gray-700" %>
+    <%= f.datetime_local_field :due_date,
+      class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm
+              focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+  </div>
+
+  <!-- CATEGORY -->
+  <div>
+    <%= f.label :category_id, "Kategori", class: "block text-sm font-medium text-gray-700" %>
+    <%= f.collection_select :category_id, @categories, :id, :name,
+      { prompt: "Bir kategori seçin" },
+      {
+        class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm
+                focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+      }
+    %>
+  </div>
+
+  <!-- PRIORITY -->
+ <div>
+  <%= f.label :priority_level, "Öncelik", class: "block text-sm font-medium text-gray-700" %>
+  <%= f.select :priority_level, Task.priority_levels.keys.map { |p| [p.humanize, p] },
+    {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm
+                focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+</div>
+
+  <!-- STATUS -->
+  <div>
+    <%= f.label :status, "Durum", class: "block text-sm font-medium text-gray-700" %>
+    <%= f.select :status, Task.statuses.keys.map { |s| [s.humanize, s] },
+      {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm
+                  focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+  </div>
+
+  <!-- SUBMIT -->
+  <div>
+    <%= f.submit(@task.new_record? ? "Görevi Oluştur" : "Görevi Güncelle",
+      class: "inline-flex justify-center py-2 px-4 border border-transparent
+              shadow-sm text-sm font-medium rounded-md text-white
+              bg-blue-600 hover:bg-blue-700 focus:outline-none
+              focus:ring-2 focus:ring-offset-2 focus:ring-blue-500") %>
+  </div>
+
+<% end %>
