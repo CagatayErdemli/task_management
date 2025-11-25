@@ -1,0 +1,19 @@
+<div class="border-b border-gray-200 pb-4">
+  <div class="flex justify-between items-start mb-2">
+    <div>
+      <span class="font-semibold text-gray-800"><%= comment.user.email %></span>
+      <span class="text-gray-500 text-sm ml-2">
+        <%= time_ago_in_words(comment.created_at) %> önce
+      </span>
+    </div>
+    
+    <% if comment.user == current_user %>
+      <%= button_to "Sil", task_comment_path(comment.task, comment), 
+        method: :delete,
+        data: { turbo_method: :delete, turbo_confirm: "Bu yorumu silmek istediğinizden emin misiniz?" },
+        class: "text-red-600 hover:text-red-800 text-sm" %>
+    <% end %>
+  </div>
+  
+  <p class="text-gray-700"><%= comment.content %></p>
+</div>

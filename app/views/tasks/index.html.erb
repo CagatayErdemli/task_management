@@ -1,54 +1,51 @@
-<h1 class="text-3xl font-bold mb-6">Görevlerim</h1>
-
 <div class="mb-6">
-  <%= link_to "Yeni Görev Oluştur", new_task_path,
-    class: "px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" %>
+  <h1 class="text-3xl font-bold text-gray-900">Görevlerim</h1>
 </div>
 
+<!-- Filtreleme Formu -->
+<div class="bg-white p-4 rounded-lg shadow mb-6">
+  <%= form_with url: tasks_path, method: :get, class: "flex flex-wrap gap-4" do |f| %>
+    <div>
+      <%= f.label :category_id, "Kategori", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :category_id, 
+          options_from_collection_for_select(@categories, :id, :name, params[:category_id]), 
+          { include_blank: "Tümü" },
+          class: "border border-gray-300 rounded px-3 py-2" %>
+    </div>
+
+    <div>
+      <%= f.label :status, "Durum", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :status, 
+          options_for_select(Task.statuses.keys.map { |k| [k.humanize, k] }, params[:status]), 
+          { include_blank: "Tümü" },
+          class: "border border-gray-300 rounded px-3 py-2" %>
+    </div>
+
+    <div>
+      <%= f.label :priority_level, "Öncelik", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :priority_level, 
+          options_for_select(Task.priority_levels.keys.map { |k| [k.humanize, k] }, params[:priority_level]), 
+          { include_blank: "Tümü" },
+          class: "border border-gray-300 rounded px-3 py-2" %>
+    </div>
+
+    <div class="flex items-end">
+      <%= f.submit "Filtrele", class: "bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded cursor-pointer" %>
+      <%= link_to "Temizle", tasks_path, class: "bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded ml-2" %>
+    </div>
+  <% end %>
+</div>
+
+<!-- Tasks List -->
 <% if @tasks.any? %>
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     <% @tasks.each do |task| %>
-      <div class="p-4 border rounded-lg shadow bg-white">
-
-        <h2 class="text-xl font-semibold mb-2"><%= task.title %></h2>
-
-        <p class="text-gray-600 mb-1">
-          <strong>Durum:</strong> <%= task.status.humanize %>
-        </p>
-
-        <p class="text-gray-600 mb-1">
-          <strong>Öncelik:</strong> <%= task.priority_level.humanize %>
-        </p>
-
-        <p class="text-gray-600 mb-1">
-          <strong>Kategori:</strong> <%= task.category&.name || "Yok" %>
-        </p>
-
-        <p class="text-gray-600 mb-4">
-          <strong>Bitiş Tarihi:</strong>
-          <%= task.due_date.strftime("%d %B %Y %H:%M") if task.due_date %>
-        </p>
-
-        <div class="flex gap-3 mt-4">
-
-          <%= link_to "Detay", task_path(task),
-              class: "text-blue-600 hover:underline" %>
-
-          <%= link_to "Düzenle", edit_task_path(task),
-              class: "text-yellow-600 hover:underline" %>
-
-          <%= link_to "Sil", task_path(task),
-              data: { turbo_method: :delete, turbo_confirm: "Silmek istediğine emin misin?" },
-              class: "text-red-600 hover:underline" %>
-
-        </div>
-
-      </div>
+      <%= render 'task_card', task: task %>
     <% end %>
-
   </div>
-
 <% else %>
-  <p class="text-gray-600">Henüz hiç göreviniz yok. Bir tane ekleyin!</p>
+  <div class="bg-white p-8 rounded-lg shadow text-center">
+    <p class="text-gray-500 text-lg">Henüz görev yok.</p>
+    <%= link_to "İlk görevi oluştur", new_task_path, class: "mt-4 inline-block bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded" %>
+  </div>
 <% end %>

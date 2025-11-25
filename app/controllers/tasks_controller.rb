@@ -1,54 +1,73 @@
 class TasksController < ApplicationController
   before_action :authenticate_user!
   before_action :set_task, only: [:show, :edit, :update, :destroy]
+  before_action :authorize_user!, only: [:show, :edit, :update, :destroy]
 
   def index
-    @tasks = current_user.tasks.includes(:category).order(due_date: :asc)
+    @tasks = current_user.tasks.includes(:category)
+    
+    
+    @tasks = @tasks.by_category(params[:category_id]) if params[:category_id].present?
+    @tasks = @tasks.by_status(params[:status]) if params[:status].present?
+    @tasks = @tasks.where(priority_level: params[:priority_level]) if params[:priority_level].present?
+    
+    
+    @tasks = @tasks.ordered_by_due_date
+    
+    @categories = Category.ordered
   end
 
   def show
+    @comment = Comment.new
+    @comments = @task.comments.includes(:user)
   end
 
   def new
     @task = current_user.tasks.build
-    @categories = Category.all
+    @categories = Category.ordered
+  end
+
+  def edit
+    @categories = Category.ordered
   end
 
   def create
     @task = current_user.tasks.build(task_params)
-
+    
     if @task.save
-      redirect_to @task, notice: "Görev başarıyla oluşturuldu"
+      redirect_to @task, notice: 'Task başarıyla oluşturuldu.'
     else
-      @categories = Category.all
+      @categories = Category.ordered
       render :new, status: :unprocessable_entity
     end
   end
 
-  def edit
-    @categories = Category.all
-  end
-
   def update
     if @task.update(task_params)
-      redirect_to @task, notice: "Görev başarıyla güncellendi."
+      redirect_to @task, notice: 'Task başarıyla güncellendi.'
     else
-      @categories = Category.all
+      @categories = Category.ordered
       render :edit, status: :unprocessable_entity
     end
   end
 
   def destroy
     @task.destroy
-    redirect_to tasks_url, notice: "Görev başarıyla silindi"
+    redirect_to tasks_path, notice: 'Task başarıyla silindi.', status: :see_other
   end
 
   private
 
   def set_task
-    @task = current_user.tasks.find(params[:id])
+    @task = Task.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    redirect_to tasks_url, alert: "Aradığınız görev bulunamadı veya yetkiniz yok"
+    redirect_to tasks_path, alert: 'Task bulunamadı.'
+  end
+
+  def authorize_user!
+    unless @task.user == current_user
+      redirect_to tasks_path, alert: 'Bu task\'a erişim yetkiniz yok.'
+    end
   end
 
   def task_params

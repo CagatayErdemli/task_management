@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_19_130624) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_25_081525) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,17 +31,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_19_130624) do
   end
 
   create_table "tasks", force: :cascade do |t|
+    t.string "title", null: false
     t.text "description"
-    t.datetime "due_date"
+    t.datetime "due_date", null: false
+    t.integer "priority_level", default: 0, null: false
+    t.integer "status", default: 0, null: false
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "title"
     t.bigint "category_id", null: false
-    t.integer "priority"
-    t.integer "status"
-    t.integer "priority_level", default: 0, null: false
+    t.integer "comments_count", default: 0, null: false
+    t.datetime "completed_at"
     t.index ["category_id"], name: "index_tasks_on_category_id"
+    t.index ["due_date"], name: "index_tasks_on_due_date"
+    t.index ["priority_level"], name: "index_tasks_on_priority_level"
+    t.index ["status"], name: "index_tasks_on_status"
     t.index ["user_id"], name: "index_tasks_on_user_id"
   end
 

@@ -1,40 +1,40 @@
 class CommentsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_task
-  before_action :set_comment, only: [ :destroy ]
-  def create
-    @comment=@task.comments.build(comment_params)
-    @comment.user=current_user
+  before_action :set_comment, only: [:destroy]
+  before_action :authorize_user!, only: [:destroy]
 
+  def create
+    @comment = @task.comments.build(comment_params)
+    @comment.user = current_user
+    
     if @comment.save
-      redirect_to @task, notice: "Yorum başarıyla eklendi"
+      redirect_to @task, notice: 'Yorum başarıyla eklendi.'
     else
-      redirect_to @task, alert: "Yorum eklenirken hata oluştu."
+      @comments = @task.comments.includes(:user)
+      render 'tasks/show', status: :unprocessable_entity
     end
   end
 
   def destroy
-    if @comment.user== current_user
-      @comment.destroy
-      redirect_to @task, notice: "Yorum silindi."
-    else
-      redirect_to @task, alert: "Bu yorumu silme yetkiniz yok."
-    end
+    @comment.destroy
+    redirect_to @task, notice: 'Yorum başarıyla silindi.'
   end
-
 
   private
 
   def set_task
-    @task=current_user.tasks.find(params[:task_id])
-  rescue ActiveRecord::RecordNotFound
-    redirect_to tasks_path, alert: "Görev bulunamadı veya yetkiniz yok "
+    @task = Task.find(params[:task_id])
   end
 
   def set_comment
-    @comment=@task.comments.find(params[:id])
-  rescue ActiveRecord::RecordNotFound 
-    redirect_to @task, alert:"Yorum bulunamadı."
+    @comment = @task.comments.find(params[:id])
+  end
+
+  def authorize_user!
+    unless @comment.user == current_user
+      redirect_to @task, alert: 'Bu yorumu silemezsiniz.'
+    end
   end
 
   def comment_params
